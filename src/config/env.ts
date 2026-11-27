@@ -7,12 +7,13 @@ dotenv.config({
 
 const config = {
   port: process.env.PORT,
+  connection_string: process.env.DATABASE_URL,
 };
-
-console.log("port ", config.port);
-
 
 if (!config.port) {
   throw new Error("Port is missing!");
+}
+if (!config.connection_string) {
+  throw new Error("DATABASE_URL is missing in .env");
 }
 export default config;
