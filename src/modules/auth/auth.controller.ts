@@ -20,6 +20,25 @@ const signUpController = async (req: Request, res: Response) => {
   }
 };
 
+const loginController = async (req: Request, res: Response) => {
+  try {
+    const result = await authService.loginService(req.body);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Login successful",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode || 500,
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export const authController = {
   signUpController,
+  loginController,
 };

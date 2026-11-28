@@ -27,6 +27,18 @@ const signUpRepo = async (payload: any) => {
   }
 };
 
+const findUserByEmailRepo = async (email: string) => {
+  try {
+    const queryText = "SELECT * FROM users WHERE email=$1";
+    const queryParams = [email];
+    const result = await db.query(queryText, queryParams);
+    return result;
+  } catch (error: any) {
+    console.log(error);
+  }
+};
+
 export const authRepository = {
   signUpRepo,
+  findUserByEmailRepo,
 };
