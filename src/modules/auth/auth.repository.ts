@@ -1,4 +1,5 @@
 import { db } from "../../config/db";
+import { DBError } from "../../utils/dbErrorHandler";
 
 const signUpRepo = async (payload: any) => {
   try {
@@ -12,17 +13,11 @@ const signUpRepo = async (payload: any) => {
     console.log(error);
 
     if (error.code === "23505") {
-      const err: any = new Error("Email already exists");
-      err.statusCode = 409;
-      throw err;
+      throw new DBError("Email already exists", 409);
     } else if (error.code === "23502") {
-      const err: any = new Error("Validation failure");
-      err.statusCode = 400;
-      throw err;
+      throw new DBError("Validation failure", 409);
     } else {
-      const err: any = new Error("Database Error");
-      err.statusCode = 500;
-      throw err;
+      throw new DBError("Database Error", 500);
     }
   }
 };
