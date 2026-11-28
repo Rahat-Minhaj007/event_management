@@ -10,9 +10,7 @@ const ALLOWED_ROLES = ["attendee", "organizer"];
 const signUpService = async (payload: any) => {
   const { password, role } = payload;
   if (role !== undefined && !ALLOWED_ROLES.includes(role)) {
-    const err: any = new Error("Invalid role");
-    err.statusCode = 400;
-    throw err;
+    throw new DBError("Invalid role", 400);
   }
   const hashedPassword = await bcrypt.hash(password, 10);
   const result = await authRepository.signUpRepo({

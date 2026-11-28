@@ -12,44 +12,43 @@ const authMiddleware = (...roles: Role[]) => {
     try {
       const clientToken = req.headers.authorization as string;
       if (!clientToken) {
-        sendResponse(res, {
+        return sendResponse(res, {
           statusCode: 401,
           success: false,
           message: "Unauthorized Access!",
         });
-
-        const decodedToken = jwt.verify(
-          clientToken,
-          config.JWT_SECRET,
-        ) as JwtPayload;
-
-        const queryText = "SELECT * FROM users WHERE id = $1";
-        const queryParams = [decodedToken.id];
-        const user = await db.query(queryText, queryParams);
-        if (user.rowCount === 0) {
-          return sendResponse(res, {
-            statusCode: 404,
-            success: false,
-            message: "User not found!",
-          });
-        }
-
-        if (roles.length && !roles.includes(user.rows[0].role)) {
-          return sendResponse(res, {
-            statusCode: 401,
-            success: false,
-            message: "Unauthorized Access!",
-          });
-        }
-        const decodedUserData = {
-          id: decodedToken.id,
-          role: decodedToken.role,
-        };
-        req.user = decodedUserData;
-        // console.log(req);
-
-        next();
       }
+      const decodedToken = jwt.verify(
+        clientToken,
+        config.JWT_SECRET,
+      ) as JwtPayload;
+
+      const queryText = "SELECT * FROM users WHERE id = $1";
+      const queryParams = [decodedToken.id];
+      const user = await db.query(queryText, queryParams);
+      if (user.rowCount === 0) {
+        return sendResponse(res, {
+          statusCode: 404,
+          success: false,
+          message: "User not found!",
+        });
+      }
+
+      if (roles.length && !roles.includes(user.rows[0].role)) {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: "Unauthorized Access!",
+        });
+      }
+      const decodedUserData = {
+        id: decodedToken.id,
+        role: decodedToken.role,
+      };
+      req.user = decodedUserData;
+      // console.log(req);
+
+      next();
     } catch (error: any) {
       next(error);
     }
