@@ -10,4 +10,7 @@ router.post(
   authMiddleware("organizer"),
   eventsController.createEventController,
 );
+router.get("/", eventsController.getEventsController);
+router.get("/:id", eventsController.singleEventController);
+
 export const eventsRoute = router;
