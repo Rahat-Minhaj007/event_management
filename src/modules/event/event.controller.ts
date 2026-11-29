@@ -43,6 +43,7 @@ const getEventsController = async (req: Request, res: Response) => {
 };
 const singleEventController = async (req: Request, res: Response) => {
   const eventID = req.params.id as string;
+  
 
   try {
     const result = await eventsService.singleEventService(eventID);

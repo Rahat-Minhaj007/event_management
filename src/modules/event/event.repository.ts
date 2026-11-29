@@ -70,7 +70,7 @@ const singleEventRepo = async (eventID: string) => {
 
     const queryParams = [trimID];
     const result = await db.query(queryText, queryParams);
-    console.log(result.rows[0]);
+
     return result.rows[0];
   } catch (error: any) {
     throw new DBError(error.message, 500);
