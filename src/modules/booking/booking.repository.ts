@@ -38,6 +38,29 @@ const createBookingRepo = async (payload: any) => {
   }
 };
 
+const getBookingRepo = async (req_user_id: number) => {
+  try {
+    const queryText = `
+    SELECT bookings.id,
+    json_build_object('id',events.id,'title',events.title,'date',events.date,'location',events.location) as event,
+    bookings.tickets_booked,
+    bookings.total_price,
+    bookings.status,
+    bookings.created_at
+    FROM bookings
+    LEFT JOIN events on bookings.event_id = events.id
+    WHERE bookings.attendee_id = $1
+    ORDER BY bookings.created_at ASC
+    `;
+    const queryParams = [req_user_id];
+    const result = await db.query(queryText, queryParams);
+    return result.rows;
+  } catch (error: any) {
+    throw new DBError(error.message, 500);
+  }
+};
+
 export const bookingRepository = {
   createBookingRepo,
+  getBookingRepo,
 };

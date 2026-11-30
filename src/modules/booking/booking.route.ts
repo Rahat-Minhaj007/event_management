@@ -9,4 +9,9 @@ router.post(
   authMiddleware("organizer", "attendee"),
   bookingController.createBookingController,
 );
+router.get(
+  "/",
+  authMiddleware("organizer", "attendee"),
+  bookingController.getBookingController,
+);
 export const bookingRoutes = router;

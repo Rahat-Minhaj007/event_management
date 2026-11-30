@@ -50,6 +50,12 @@ const createBookingService = async (payload: any, req_user_id: number) => {
   return result;
 };
 
+const getBookingService = async (req_user_id: number) => {
+  const result = await bookingRepository.getBookingRepo(req_user_id);
+  return result;
+};
+
 export const bookingService = {
   createBookingService,
+  getBookingService,
 };
