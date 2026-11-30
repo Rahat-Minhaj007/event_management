@@ -142,10 +142,43 @@ const updateEventRepo = async (payload: any, eventID: string) => {
   return result.rows[0];
 };
 
+const deleteEventRepo = async (eventID: string, req_user_id: number) => {
+  const findAnyConfirmedBookingQueryText = `
+          SELECT COUNT(status)::int as confirmed_booking FROM bookings 
+          WHERE status = $1 AND event_id = $2
+    `;
+  const findAnyConfirmedBookingParams = ["confirmed", eventID];
+  const findAnyConfirmedBooking = await db.query(
+    findAnyConfirmedBookingQueryText,
+    findAnyConfirmedBookingParams,
+  );
+  if (findAnyConfirmedBooking.rows[0].confirmed_booking > 0) {
+    throw new DBError("event has confirmed bookings", 400);
+  }
+
+  const findEventQueryText = `
+          SELECT * FROM events WHERE id = $1;
+    `;
+  const findEventParams = [eventID];
+  const findEventResult = await db.query(findEventQueryText, findEventParams);
+  if (findEventResult.rowCount === 0) {
+    throw new DBError("event not found", 404);
+  }
+  if (findEventResult.rows[0].organizer_id !== req_user_id) {
+    throw new DBError("Forbidden, not the owner", 403);
+  }
+
+  const queryText = "DELETE FROM events WHERE id = $1";
+  const values = [eventID];
+  const result = await db.query(queryText, values);
+  return result;
+};
+
 export const eventsRepository = {
   createEventRepo,
   getEventsRepo,
   singleEventRepo,
   updateEventRepo,
   findSoldTicket,
+  deleteEventRepo,
 };

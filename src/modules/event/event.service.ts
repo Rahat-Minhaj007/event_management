@@ -58,9 +58,15 @@ const updateEventService = async (payload: any, eventID: string) => {
   return result;
 };
 
+const deleteEventService = async (eventID: string, req_user_id: number) => {
+  const result = await eventsRepository.deleteEventRepo(eventID, req_user_id);
+  return result;
+};
+
 export const eventsService = {
   createEventService,
   getEventsService,
   singleEventService,
   updateEventService,
+  deleteEventService,
 };

@@ -80,9 +80,32 @@ const updateEventController = async (req: Request, res: Response) => {
   }
 };
 
+const deleteEventController = async (req: Request, res: Response) => {
+  try {
+    const eventID = req.params.id as string;
+    const result = await eventsService.deleteEventService(
+      eventID,
+      req?.user?.id,
+    );
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event deleted successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode || 500,
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 export const eventsController = {
   createEventController,
   getEventsController,
   singleEventController,
   updateEventController,
+  deleteEventController,
 };
