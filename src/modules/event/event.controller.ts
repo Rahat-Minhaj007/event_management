@@ -43,14 +43,13 @@ const getEventsController = async (req: Request, res: Response) => {
 };
 const singleEventController = async (req: Request, res: Response) => {
   const eventID = req.params.id as string;
-  
 
   try {
     const result = await eventsService.singleEventService(eventID);
     sendResponse(res, {
       statusCode: 200,
       success: true,
-      message: "Events retrieved successfully",
+      message: "Event retrieved successfully",
       data: result,
     });
   } catch (error: any) {
@@ -61,10 +60,29 @@ const singleEventController = async (req: Request, res: Response) => {
     });
   }
 };
-// singleEventController
+
+const updateEventController = async (req: Request, res: Response) => {
+  try {
+    const eventID = req.params.id as string;
+    const result = await eventsService.updateEventService(req.body, eventID);
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Event updated successfully",
+      data: result,
+    });
+  } catch (error: any) {
+    sendResponse(res, {
+      statusCode: error.statusCode || 500,
+      success: false,
+      message: error.message,
+    });
+  }
+};
 
 export const eventsController = {
   createEventController,
   getEventsController,
   singleEventController,
+  updateEventController,
 };

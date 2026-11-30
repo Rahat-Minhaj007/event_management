@@ -1,5 +1,6 @@
 import { DBError } from "../../utils/dbErrorHandler";
 import { eventsRepository } from "../event/event.repository";
+import { bookingRepository } from "./booking.repository";
 
 const createBookingService = async (payload: any, req_user_id: number) => {
   // Find the event by event_id. If not found, return 404 Not Found.
@@ -19,22 +20,34 @@ const createBookingService = async (payload: any, req_user_id: number) => {
     String(event_id),
   );
 
-  const eventDate = new Date(getSingleEvent.date);
-  const total_price = getSingleEvent.price * tickets_booked;
-  console.log(getSingleEvent.available_seats,tickets_booked );
-  
+  console.log(getSingleEvent);
+
   if (!getSingleEvent) {
     throw new DBError("Event not found", 404);
   }
-  if (event_id === req_user_id) {
+
+  const eventDate = new Date(getSingleEvent.date);
+  const total_price = Number(getSingleEvent.price) * tickets_booked;
+  console.log(getSingleEvent, req_user_id);
+
+  if (getSingleEvent.organizer_id === req_user_id) {
     throw new DBError("Organizers cannot book their own events", 403);
   }
   if (eventDate.getTime() < Date.now()) {
     throw new DBError("Cannot book an event that has already passed", 400);
   }
-  if (getSingleEvent.available_seats <= tickets_booked) {
-    throw new DBError("Insufficient available seats for this event", 400);
-  }
+
+  const newPayload = {
+    event_id,
+    tickets_booked,
+    total_price,
+    attendee_id: req_user_id,
+  };
+  console.log(newPayload);
+
+  const result = await bookingRepository.createBookingRepo(newPayload);
+
+  return result;
 };
 
 export const bookingService = {

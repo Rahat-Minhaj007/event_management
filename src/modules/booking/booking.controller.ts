@@ -9,9 +9,9 @@ const createBookingController = async (req: Request, res: Response) => {
     
     const result = await bookingService.createBookingService(req.body, req?.user?.id);
     sendResponse(res, {
-      statusCode: 200,
+      statusCode: 201,
       success: true,
-      message: "Events retrieved successfully",
+      message: "Tickets booked successfully",
       data: result,
     });
   } catch (error: any) {

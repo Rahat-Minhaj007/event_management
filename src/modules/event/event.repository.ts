@@ -77,8 +77,75 @@ const singleEventRepo = async (eventID: string) => {
   }
 };
 
+const findSoldTicket = async (eventID: string) => {
+  try {
+    const queryText = `
+        SELECT COALESCE(SUM(tickets_booked),0)::int AS sold FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+    `;
+    const queryParams = [eventID];
+    const result = await db.query(queryText, queryParams);
+    console.log(result.rows[0].sold);
+
+    return result.rows[0].sold;
+  } catch (error: any) {
+    throw new DBError(error.message, 500);
+  }
+};
+
+const updateEventRepo = async (payload: any, eventID: string) => {
+  //  title: z.string().min(1),
+  //     description: z.string(),
+  //     category: z.string(),
+  //     date: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
+  //     location: z.string(),
+  //     total_seats: z.number().int().positive(),
+  //     price: z.number().nonnegative(),
+  const {
+    title,
+    description,
+    category,
+    date,
+    location,
+    total_seats,
+    available_seats,
+    price,
+  } = payload;
+  const queryText = `
+      UPDATE events
+      SET title = COALESCE($1, title),
+      description = COALESCE($2, description),
+      category = COALESCE($3, category),
+      date = COALESCE($4, date),
+      location = COALESCE($5, location),
+      total_seats = COALESCE($6, total_seats),
+      available_seats = COALESCE($7, available_seats),
+      price = COALESCE($8, price),
+      updated_at = NOW()
+      WHERE id = $9
+      RETURNING *
+    `;
+  const queryParams = [
+    title ?? null,
+    description ?? null,
+    category ?? null,
+    date ?? null,
+    location ?? null,
+    total_seats ?? null,
+    available_seats ?? null,
+    price ?? null,
+    eventID,
+  ];
+  const result = await db.query(queryText, queryParams);
+  console.log(result.rows[0]);
+
+  return result.rows[0];
+};
+
 export const eventsRepository = {
   createEventRepo,
   getEventsRepo,
   singleEventRepo,
+  updateEventRepo,
+  findSoldTicket,
 };

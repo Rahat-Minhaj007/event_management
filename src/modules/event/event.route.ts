@@ -12,5 +12,10 @@ router.post(
 );
 router.get("/", eventsController.getEventsController);
 router.get("/:id", eventsController.singleEventController);
+router.patch(
+  "/:id",
+  authMiddleware("organizer"),
+  eventsController.updateEventController,
+);
 
 export const eventsRoutes = router;
