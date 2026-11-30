@@ -170,8 +170,8 @@ const deleteEventRepo = async (eventID: string, req_user_id: number) => {
 
   const queryText = "DELETE FROM events WHERE id = $1";
   const values = [eventID];
-  const result = await db.query(queryText, values);
-  return result;
+  await db.query(queryText, values);
+  return null;
 };
 
 export const eventsRepository = {
