@@ -57,15 +57,16 @@ const getBookingController = async (req: Request, res: Response) => {
 
 const cancelBookingController = async (req: Request, res: Response) => {
   try {
-    const userId = req.user?.id;
+    const userId = Number(req.user?.id);
+    const bookingId = Number(req.params.id);
     if (!userId) {
       sendResponse(res, {
         statusCode: 401,
         success: false,
-        message: "Unauthorized",
+        message: "Unauthorized access",
       });
     }
-    const result = await bookingService.cancelBookingService(userId);
+    const result = await bookingService.cancelBookingService(userId, bookingId);
     sendResponse(res, {
       statusCode: 200,
       success: true,
@@ -84,5 +85,5 @@ const cancelBookingController = async (req: Request, res: Response) => {
 export const bookingController = {
   createBookingController,
   getBookingController,
-  cancelBookingController
+  cancelBookingController,
 };

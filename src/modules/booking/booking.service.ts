@@ -55,25 +55,53 @@ const getBookingService = async (req_user_id: number) => {
   return result;
 };
 
-const cancelBookingService = async (req_user_id: number) => {
-  const result = await bookingRepository.getBookingRepo(req_user_id);
+const cancelBookingService = async (req_user_id: number, bookingId: number) => {
+  const booking = await bookingRepository.getSingleBookingRepo(
+    req_user_id,
+    bookingId,
+  );
 
-  if (!result) {
+  console.log(booking);
+
+  console.log(
+    "booking[0].attendee_id:::",
+    booking[0].attendee_id,
+    "req_user_id",
+    req_user_id,
+  );
+
+  if (!booking) {
     throw new DBError("Booking not found", 404);
   }
-  if (result[0].attendee_id !== req_user_id) {
+  if (Number(booking[0].attendee_id) !== Number(req_user_id)) {
     throw new DBError("Forbidden", 403);
   }
-  if (result[0].status === "canceled") {
+  if (booking[0].status === "cancelled") {
     throw new DBError("Conflict, booking already canceled", 409);
   }
-  if (result[0].status === "canceled") {
+  if (booking[0].status === "cancelled") {
     throw new DBError("Conflict, booking already canceled", 409);
   }
+  const eventDate = new Date(booking[0].date);
+  if (eventDate.getTime() < Date.now() || eventDate.getTime() === Date.now()) {
+    if (eventDate.getTime() < Date.now()) {
+      throw new DBError("Can't cancel, event date already passed", 400);
+    } else if (eventDate.getTime() === Date.now()) {
+      throw new DBError("Can't cancel, event date already started", 400);
+    }
+  }
+
+  const result = await bookingRepository.cancelBookingRepo(
+    req_user_id,
+    bookingId,
+    booking[0].tickets_booked,
+    booking[0].event.id,
+  );
+  return result;
 };
 
 export const bookingService = {
   createBookingService,
   getBookingService,
-  cancelBookingService
+  cancelBookingService,
 };
