@@ -67,6 +67,9 @@ const cancelBookingService = async (req_user_id: number) => {
   if (result[0].status === "canceled") {
     throw new DBError("Conflict, booking already canceled", 409);
   }
+  if (result[0].status === "canceled") {
+    throw new DBError("Conflict, booking already canceled", 409);
+  }
 };
 
 export const bookingService = {
