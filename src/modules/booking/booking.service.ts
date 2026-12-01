@@ -55,7 +55,22 @@ const getBookingService = async (req_user_id: number) => {
   return result;
 };
 
+const cancelBookingService = async (req_user_id: number) => {
+  const result = await bookingRepository.getBookingRepo(req_user_id);
+
+  if (!result) {
+    throw new DBError("Booking not found", 404);
+  }
+  if (result[0].attendee_id !== req_user_id) {
+    throw new DBError("Forbidden", 403);
+  }
+  if (result[0].status === "canceled") {
+    throw new DBError("Conflict, booking already canceled", 409);
+  }
+};
+
 export const bookingService = {
   createBookingService,
   getBookingService,
+  cancelBookingService
 };

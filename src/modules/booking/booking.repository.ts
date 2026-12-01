@@ -16,7 +16,7 @@ const createBookingRepo = async (payload: any) => {
     if (updateSeatResult.rowCount === 0) {
       throw new DBError("Sold Out / Insufficient seats", 400);
     }
-
+    console.log("total_price:", total_price, typeof total_price);
     const queryText = `
       INSERT INTO bookings 
       (event_id, attendee_id, tickets_booked, total_price, status ) 
