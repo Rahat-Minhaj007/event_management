@@ -1,8 +1,9 @@
 import { AppError } from "../../utils/appErrorHandler";
+import { ICreateBooking } from "../../utils/auth.validation";
 import { eventsRepository } from "../event/event.repository";
 import { bookingRepository } from "./booking.repository";
 
-const createBookingService = async (payload: any, req_user_id: number) => {
+const createBookingService = async (payload: ICreateBooking, req_user_id: number) => {
   // Find the event by event_id. If not found, return 404 Not Found.
 
   // If the event's organizer_id equals req.user.id, return 403 Forbidden (organizers cannot book their own events).
@@ -19,8 +20,6 @@ const createBookingService = async (payload: any, req_user_id: number) => {
   const getSingleEvent = await eventsRepository.singleEventRepo(
     String(event_id),
   );
-
-  console.log(getSingleEvent);
 
   if (!getSingleEvent) {
     throw new AppError("Event not found", 404);

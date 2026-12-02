@@ -37,3 +37,17 @@ export const updateEventSchema = createEventSchema
 
 export type ICreateEvent = z.infer<typeof createEventSchema>;
 export type IUpdateEvent = z.infer<typeof updateEventSchema>;
+
+export const createBookingSchema = z
+  .object({
+    event_id: z.number().int().positive(),
+    tickets_booked: z.number().int().positive(),
+  })
+  .strict();
+
+export type ICreateBooking = z.infer<typeof createBookingSchema>;
+
+export interface ICreateBookingRecord extends ICreateBooking {
+  total_price: number;
+  attendee_id: number;
+}

@@ -1,7 +1,8 @@
 import { db } from "../../config/db";
 import { AppError } from "../../utils/appErrorHandler";
+import { ICreateBookingRecord } from "../../utils/auth.validation";
 
-const createBookingRepo = async (payload: any) => {
+const createBookingRepo = async (payload: ICreateBookingRecord) => {
   try {
     const { event_id, attendee_id, tickets_booked, total_price } = payload;
     const updateSeatQuery = `
@@ -118,5 +119,5 @@ export const bookingRepository = {
   createBookingRepo,
   getBookingRepo,
   cancelBookingRepo,
-  getSingleBookingRepo
+  getSingleBookingRepo,
 };
