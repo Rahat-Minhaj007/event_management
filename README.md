@@ -7,7 +7,7 @@ A RESTful event management system with two roles: **organizer** and **attendee**
 - **GitHub Repo (Public):** https://github.com/Rahat-Minhaj007/event_management
 - **Live Deployment (Public):** https://event-management-rest.vercel.app
 - **Interview Video (JWT) (Public):** https://drive.google.com/file/d/1QIksDMNnKIr-MfEHbK7pC8xfJn8jTNU5/view?usp=drive_link
-- **Interview Video (pg.poll) (Public):** https://drive.google.com/file/d/1QIksDMNnKIr-MfEHbK7pC8xfJn8jTNU5/view?usp=drive_link
+- **Interview Video (pg.poll) (Public):** https://drive.google.com/file/d/1HJ-1-LWxcIElsv0IwtQpO0qmXkeW_qDO/view?usp=drive_link
 
 ## Features
 
