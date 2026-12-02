@@ -2,13 +2,14 @@
 
 A RESTful event management system with two roles: **organizer** and **attendee**. Organizers can create, update and delete events. Everyone can browse events. Both roles can book tickets for events, except organizers cannot book their own events. Authentication is JWT-based, with role-based route protection.
 
-## 🔗 Links
+## Links
 
-- **GitHub Repo (Public):** https://github.com/yourusername/eventhive-api
+- **GitHub Repo (Public):** https://github.com/Rahat-Minhaj007/event_management
 - **Live Deployment (Public):** https://event-management-rest.vercel.app/
-- **Interview Video (Public):** https://youtu.be/your-video-id
+- **Interview Video (JWT) (Public):** https://drive.google.com/file/d/1QIksDMNnKIr-MfEHbK7pC8xfJn8jTNU5/view?usp=drive_link
+- **Interview Video (pg.poll) (Public):** https://drive.google.com/file/d/1QIksDMNnKIr-MfEHbK7pC8xfJn8jTNU5/view?usp=drive_link
 
-## ✨ Features
+## Features
 
 - JWT authentication (signup and login)
 - Role-based access control (`organizer`, `attendee`)
@@ -17,7 +18,7 @@ A RESTful event management system with two roles: **organizer** and **attendee**
 - Request validation with Zod
 - Standard success and error response format (no stack traces or raw SQL errors exposed)
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - Node.js, Express.js, TypeScript
 - PostgreSQL (`pg`)
@@ -25,7 +26,7 @@ A RESTful event management system with two roles: **organizer** and **attendee**
 - Zod (validation)
 - Deployed on Vercel
 
-## 🔑 Authentication
+## Authentication
 
 Protected routes need a JWT in the `Authorization` header. Both formats are accepted:
 
@@ -34,7 +35,7 @@ Authorization: Bearer <token>
 Authorization: <token>
 ```
 
-## 📦 Response Format
+## Response Format
 
 **Success**
 
@@ -65,7 +66,7 @@ Authorization: <token>
 }
 ```
 
-## 📚 API Endpoints
+## API Endpoints
 
 Base URL: `/api/v1`
 
@@ -178,19 +179,3 @@ Response `200`:
 }
 ```
 
-## ❗ HTTP Status Codes
-
-| Code | Meaning |
-|---|---|
-| 200 | OK |
-| 201 | Created |
-| 400 | Validation error or business-rule failure |
-| 401 | Missing, invalid or expired token |
-| 403 | Authenticated but not allowed |
-| 404 | Resource not found |
-| 409 | Conflict (for example, email already exists) |
-| 500 | Internal server error |
-
-## 👤 Author
-
-Your Name: https://github.com/yourusername
