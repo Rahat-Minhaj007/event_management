@@ -3,15 +3,11 @@ import { authRepository } from "./auth.repository";
 import sendResponse from "../../utils/sendResponse";
 import jwt from "jsonwebtoken";
 import config from "../../config/env";
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
+import { ILoginUser, ISignupUser } from "../../utils/auth.validation";
 
-const ALLOWED_ROLES = ["attendee", "organizer"];
-
-const signUpService = async (payload: any) => {
+const signUpService = async (payload: ISignupUser) => {
   const { password, role } = payload;
-  if (role !== undefined && !ALLOWED_ROLES.includes(role)) {
-    throw new DBError("Invalid role", 400);
-  }
   const hashedPassword = await bcrypt.hash(password, 10);
   const result = await authRepository.signUpRepo({
     ...payload,
@@ -20,18 +16,18 @@ const signUpService = async (payload: any) => {
   return result;
 };
 
-const loginService = async (payload: any) => {
+const loginService = async (payload: ILoginUser) => {
   // check if the user exist
   // check if the password match
   // if pass all than generate jwt token
   const { email, password } = payload;
   const user = await authRepository.findUserByEmailRepo(email);
   if (!user || user.rowCount === 0) {
-    throw new DBError("invalid email or password", 401);
+    throw new AppError("invalid email or password", 401);
   }
   const matchedPassword = await bcrypt.compare(password, user.rows[0].password);
   if (!matchedPassword) {
-    throw new DBError("invalid email or password", 401);
+    throw new AppError("invalid email or password", 401);
   }
 
   const jwtPayload = {

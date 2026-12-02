@@ -1,4 +1,4 @@
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
 import { eventsRepository } from "../event/event.repository";
 import { bookingRepository } from "./booking.repository";
 
@@ -23,7 +23,7 @@ const createBookingService = async (payload: any, req_user_id: number) => {
   console.log(getSingleEvent);
 
   if (!getSingleEvent) {
-    throw new DBError("Event not found", 404);
+    throw new AppError("Event not found", 404);
   }
 
   const eventDate = new Date(getSingleEvent.date);
@@ -31,10 +31,10 @@ const createBookingService = async (payload: any, req_user_id: number) => {
   console.log(getSingleEvent, req_user_id);
 
   if (getSingleEvent.organizer_id === req_user_id) {
-    throw new DBError("Organizers cannot book their own events", 403);
+    throw new AppError("Organizers cannot book their own events", 403);
   }
   if (eventDate.getTime() < Date.now()) {
-    throw new DBError("Cannot book an event that has already passed", 400);
+    throw new AppError("Cannot book an event that has already passed", 400);
   }
 
   const newPayload = {
@@ -61,33 +61,21 @@ const cancelBookingService = async (req_user_id: number, bookingId: number) => {
     bookingId,
   );
 
-  console.log(booking);
-
-  console.log(
-    "booking[0].attendee_id:::",
-    booking[0].attendee_id,
-    "req_user_id",
-    req_user_id,
-  );
-
   if (!booking) {
-    throw new DBError("Booking not found", 404);
+    throw new AppError("Booking not found", 404);
   }
   if (Number(booking[0].attendee_id) !== Number(req_user_id)) {
-    throw new DBError("Forbidden", 403);
+    throw new AppError("Forbidden", 403);
   }
   if (booking[0].status === "cancelled") {
-    throw new DBError("Conflict, booking already canceled", 409);
-  }
-  if (booking[0].status === "cancelled") {
-    throw new DBError("Conflict, booking already canceled", 409);
+    throw new AppError("Conflict, booking already canceled", 409);
   }
   const eventDate = new Date(booking[0].date);
   if (eventDate.getTime() < Date.now() || eventDate.getTime() === Date.now()) {
     if (eventDate.getTime() < Date.now()) {
-      throw new DBError("Can't cancel, event date already passed", 400);
+      throw new AppError("Can't cancel, event date already passed", 400);
     } else if (eventDate.getTime() === Date.now()) {
-      throw new DBError("Can't cancel, event date already started", 400);
+      throw new AppError("Can't cancel, event date already started", 400);
     }
   }
 

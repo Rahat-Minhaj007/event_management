@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { eventsRepository } from "./event.repository";
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
 
 const createEventService = async (payload: any, organizer_id: number) => {
   const result = await eventsRepository.createEventRepo(payload, organizer_id);
@@ -41,7 +41,7 @@ const updateEventService = async (payload: any, eventID: string) => {
     const errorMessage = parsedData.error.issues
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
       .join(",");
-    throw new DBError(errorMessage, 400);
+    throw new AppError(errorMessage, 400);
   }
 
   let new_available_seats: number | undefined;

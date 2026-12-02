@@ -1,5 +1,5 @@
 import { db } from "../../config/db";
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
 
 const createEventRepo = async (payload: any, organizer_id: number) => {
   try {
@@ -23,7 +23,7 @@ const createEventRepo = async (payload: any, organizer_id: number) => {
 
     return result.rows[0];
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 const getEventsRepo = async (search: string) => {
@@ -41,7 +41,7 @@ const getEventsRepo = async (search: string) => {
 
     return result.rows;
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
@@ -73,7 +73,7 @@ const singleEventRepo = async (eventID: string) => {
 
     return result.rows[0];
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
@@ -89,18 +89,12 @@ const findSoldTicket = async (eventID: string) => {
 
     return result.rows[0].sold;
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
 const updateEventRepo = async (payload: any, eventID: string) => {
-  //  title: z.string().min(1),
-  //     description: z.string(),
-  //     category: z.string(),
-  //     date: z.iso.datetime({ offset: true }).transform((v) => new Date(v)),
-  //     location: z.string(),
-  //     total_seats: z.number().int().positive(),
-  //     price: z.number().nonnegative(),
+
   const {
     title,
     description,
@@ -153,7 +147,7 @@ const deleteEventRepo = async (eventID: string, req_user_id: number) => {
     findAnyConfirmedBookingParams,
   );
   if (findAnyConfirmedBooking.rows[0].confirmed_booking > 0) {
-    throw new DBError("event has confirmed bookings", 400);
+    throw new AppError("event has confirmed bookings", 400);
   }
 
   const findEventQueryText = `
@@ -162,10 +156,10 @@ const deleteEventRepo = async (eventID: string, req_user_id: number) => {
   const findEventParams = [eventID];
   const findEventResult = await db.query(findEventQueryText, findEventParams);
   if (findEventResult.rowCount === 0) {
-    throw new DBError("event not found", 404);
+    throw new AppError("event not found", 404);
   }
   if (findEventResult.rows[0].organizer_id !== req_user_id) {
-    throw new DBError("Forbidden, not the owner", 403);
+    throw new AppError("Forbidden, not the owner", 403);
   }
 
   const queryText = "DELETE FROM events WHERE id = $1";

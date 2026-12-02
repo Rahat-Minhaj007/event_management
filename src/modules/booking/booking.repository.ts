@@ -1,5 +1,5 @@
 import { db } from "../../config/db";
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
 
 const createBookingRepo = async (payload: any) => {
   try {
@@ -14,7 +14,7 @@ const createBookingRepo = async (payload: any) => {
     const updateSeatResult = await db.query(updateSeatQuery, updateSeatParams);
 
     if (updateSeatResult.rowCount === 0) {
-      throw new DBError("Sold Out / Insufficient seats", 400);
+      throw new AppError("Sold Out / Insufficient seats", 400);
     }
 
     const queryText = `
@@ -34,7 +34,7 @@ const createBookingRepo = async (payload: any) => {
 
     return result.rows[0];
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
@@ -56,7 +56,7 @@ const getBookingRepo = async (req_user_id: number) => {
     const result = await db.query(queryText, queryParams);
     return result.rows;
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
@@ -82,7 +82,7 @@ const getSingleBookingRepo = async (
     const result = await db.query(queryText, queryParams);
     return result.rows;
   } catch (error: any) {
-    throw new DBError(error.message, 500);
+    throw new AppError(error.message, 500);
   }
 };
 
@@ -101,7 +101,7 @@ const cancelBookingRepo = async (
   const updateSeatParams = [booked_ticket, event_id];
   const updateSeatResult = await db.query(updateSeatQuery, updateSeatParams);
   if (updateSeatResult.rowCount === 0) {
-    throw new DBError("can't update the event seat", 500);
+    throw new AppError("can't update the event seat", 500);
   }
   const queryText = `
         UPDATE bookings SET status = $1,

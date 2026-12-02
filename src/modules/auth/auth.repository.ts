@@ -1,7 +1,8 @@
 import { db } from "../../config/db";
-import { DBError } from "../../utils/dbErrorHandler";
+import { AppError } from "../../utils/appErrorHandler";
+import { ISignupUser } from "./auth.interface";
 
-const signUpRepo = async (payload: any) => {
+const signUpRepo = async (payload: ISignupUser) => {
   try {
     const { name, email, password, role } = payload;
     const query =
@@ -10,14 +11,12 @@ const signUpRepo = async (payload: any) => {
     const result = await db.query(query, queryParams);
     return result.rows[0];
   } catch (error: any) {
-    console.log(error);
-
     if (error.code === "23505") {
-      throw new DBError("Email already exists", 409);
+      throw new AppError("Email already exists", 409);
     } else if (error.code === "23502") {
-      throw new DBError("Validation failure", 409);
+      throw new AppError("Validation failure", 400);
     } else {
-      throw new DBError("Database Error", 500);
+      throw new AppError("Database Error", 500);
     }
   }
 };
@@ -29,7 +28,7 @@ const findUserByEmailRepo = async (email: string) => {
     const result = await db.query(queryText, queryParams);
     return result;
   } catch (error: any) {
-    console.log(error);
+    throw new AppError("Database Error", 500);
   }
 };
 
