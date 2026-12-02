@@ -25,41 +25,6 @@ A RESTful event management system with two roles: **organizer** and **attendee**
 - Zod (validation)
 - Deployed on Vercel
 
-## ⚙️ Setup Instructions
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/yourusername/eventhive-api.git
-cd eventhive-api
-
-# 2. Install dependencies
-npm install
-
-# 3. Create your .env file from the example
-cp .env.example .env
-# (Windows cmd: copy .env.example .env)
-
-# 4. Fill in the values in .env
-
-# 5. Run in development
-npm run dev
-
-# 6. Build and run production
-npm run build
-npm start
-```
-
-## 🔐 Environment Variables
-
-Copy `.env.example` to `.env` and fill in your own values:
-
-```env
-PORT=5000
-DATABASE_URL=postgresql://user:password@host:5432/dbname
-JWT_SECRET=your_super_secret_key
-JWT_EXPIRES_IN=7d
-```
-
 ## 🔑 Authentication
 
 Protected routes need a JWT in the `Authorization` header. Both formats are accepted:
