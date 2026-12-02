@@ -1,3 +1,33 @@
 {
-    "js/ts.tsdk.path": "node_modules\\typescript"
+    "js/ts.tsdk.path": "node_modules\\typescript",
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#10b268",
+        "activityBar.activeBorder": "#e7e7e7",
+        "activityBar.background": "#10b268",
+        "activityBar.foreground": "#e7e7e7",
+        "activityBar.inactiveForeground": "#e7e7e799",
+        "activityBarBadge.background": "#f0e2fc",
+        "activityBarBadge.foreground": "#15202b",
+        "activityBarTop.activeBackground": "#10b268",
+        "activityBarTop.activeBorder": "#e7e7e7",
+        "activityBarTop.background": "#10b268",
+        "activityBarTop.foreground": "#e7e7e7",
+        "activityBarTop.inactiveForeground": "#e7e7e799",
+        "commandCenter.border": "#e7e7e799",
+        "commandCenter.foreground": "#e7e7e7",
+        "sash.hoverBorder": "#10b268",
+        "statusBar.background": "#0c834d",
+        "statusBar.debuggingBackground": "#0c834d",
+        "statusBar.debuggingForeground": "#e7e7e7",
+        "statusBar.foreground": "#e7e7e7",
+        "statusBar.inactiveBackground": "#0c834d",
+        "statusBarItem.hoverBackground": "#10b268",
+        "statusBarItem.remoteBackground": "#560d92",
+        "statusBarItem.remoteForeground": "#e7e7e7",
+        "titleBar.activeBackground": "#0c834d",
+        "titleBar.activeForeground": "#e7e7e7",
+        "titleBar.inactiveBackground": "#0c834d99",
+        "titleBar.inactiveForeground": "#e7e7e799"
+    },
+    "peacock.color": "#0c834d"
 }

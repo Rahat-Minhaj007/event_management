@@ -1,17 +1,17 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodType } from "zod";
-import sendResponse from "../utils/sendResponse";
+import { AppError, IErrorDetail } from "../utils/appErrorHandler";
 
 const validateRequest =
   (schema: ZodType) => (req: Request, res: Response, next: NextFunction) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
-      return sendResponse(res, {
-        statusCode: 400,
-        success: false,
-        message: result.error.issues[0]?.message ?? "Validation failed",
-      });
+      const errors: IErrorDetail[] = result.error.issues.map((issue) => ({
+        field: String(issue?.path[0] ?? "body"),
+        message: issue.message,
+      }));
+      return next(new AppError("Validation Error", 400, errors));
     }
 
     req.body = result.data;

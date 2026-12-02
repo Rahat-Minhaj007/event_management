@@ -6,11 +6,20 @@ import { db } from "../config/db";
 
 type Role = "organizer" | "attendee";
 const authMiddleware = (...roles: Role[]) => {
-  console.log(roles);
-
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const clientToken = req.headers.authorization as string;
+      const authHeader = req.headers.authorization as string;
+      if (!authHeader) {
+        return sendResponse(res, {
+          statusCode: 401,
+          success: false,
+          message: "Unauthorized Access!",
+        });
+      }
+      const clientToken = authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : authHeader;
+
       if (!clientToken) {
         return sendResponse(res, {
           statusCode: 401,
@@ -46,7 +55,6 @@ const authMiddleware = (...roles: Role[]) => {
         role: decodedToken.role,
       };
       req.user = decodedUserData;
-      // console.log(req);
 
       next();
     } catch (error: any) {

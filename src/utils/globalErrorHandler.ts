@@ -7,14 +7,14 @@ const globalErrorHandler = (
   next: NextFunction,
 ) => {
   let statusCode = err.statusCode ?? 500;
-  let message = err.message || "Internal Server Error";
-  let errDetails = err;
+  let message = err.isOperational ? err.message : "Internal Server Error";
+  let errDetails = err.errors && { errors: err.errors };
   console.log(err);
 
   res.status(statusCode).json({
     success: false,
     message,
-    errors: errDetails,
+    ...errDetails,
   });
 };
 

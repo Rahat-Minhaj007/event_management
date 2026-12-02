@@ -3,7 +3,10 @@ import { ICreateBooking } from "../../utils/auth.validation";
 import { eventsRepository } from "../event/event.repository";
 import { bookingRepository } from "./booking.repository";
 
-const createBookingService = async (payload: ICreateBooking, req_user_id: number) => {
+const createBookingService = async (
+  payload: ICreateBooking,
+  req_user_id: number,
+) => {
   // Find the event by event_id. If not found, return 404 Not Found.
 
   // If the event's organizer_id equals req.user.id, return 403 Forbidden (organizers cannot book their own events).
@@ -27,7 +30,6 @@ const createBookingService = async (payload: ICreateBooking, req_user_id: number
 
   const eventDate = new Date(getSingleEvent.date);
   const total_price = Number(getSingleEvent.price) * tickets_booked;
-  console.log(getSingleEvent, req_user_id);
 
   if (getSingleEvent.organizer_id === req_user_id) {
     throw new AppError("Organizers cannot book their own events", 403);
@@ -42,7 +44,6 @@ const createBookingService = async (payload: ICreateBooking, req_user_id: number
     total_price,
     attendee_id: req_user_id,
   };
-  console.log(newPayload);
 
   const result = await bookingRepository.createBookingRepo(newPayload);
 

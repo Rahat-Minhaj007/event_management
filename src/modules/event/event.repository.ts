@@ -20,7 +20,6 @@ const createEventRepo = async (payload: ICreateEvent, organizer_id: number) => {
       total_seats,
     ];
     const result = await db.query(queryText, queryParams);
-    console.log(result.rows[0]);
 
     return result.rows[0];
   } catch (error: any) {
@@ -38,7 +37,6 @@ const getEventsRepo = async (search: string) => {
 
     const queryParams = [`%${term}%`];
     const result = await db.query(queryText, queryParams);
-    console.log(result);
 
     return result.rows;
   } catch (error: any) {

@@ -1,6 +1,7 @@
 import { db } from "../../config/db";
 import { AppError } from "../../utils/appErrorHandler";
-import { ISignupUser } from "./auth.interface";
+import { ISignupUser } from "../../utils/auth.validation";
+
 
 const signUpRepo = async (payload: ISignupUser) => {
   try {
@@ -11,6 +12,8 @@ const signUpRepo = async (payload: ISignupUser) => {
     const result = await db.query(query, queryParams);
     return result.rows[0];
   } catch (error: any) {
+    console.log("sign up",error);
+    
     if (error.code === "23505") {
       throw new AppError("Email already exists", 409);
     } else if (error.code === "23502") {
