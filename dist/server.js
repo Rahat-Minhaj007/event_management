@@ -9,13 +9,13 @@ import express from "express";
 // src/utils/globalErrorHandler.ts
 var globalErrorHandler = (err, req, res, next) => {
   let statusCode = err.statusCode ?? 500;
-  let message = err.message || "Internal Server Error";
-  let errDetails = err;
+  let message = err.isOperational ? err.message : "Internal Server Error";
+  let errDetails = err.errors && { errors: err.errors };
   console.log(err);
   res.status(statusCode).json({
     success: false,
     message,
-    errors: errDetails
+    ...errDetails
   });
 };
 var globalErrorHandler_default = globalErrorHandler;
@@ -118,10 +118,14 @@ var initDB = async () => {
 var AppError = class extends Error {
   statusCode;
   isOperational;
-  constructor(message, statusCode) {
+  errors;
+  constructor(message, statusCode, errors) {
     super(message);
     this.statusCode = statusCode;
     this.isOperational = true;
+    if (errors !== void 0) {
+      this.errors = errors;
+    }
     Error.captureStackTrace(this, this.constructor);
     Object.setPrototypeOf(this, new.target.prototype);
     Error.captureStackTrace(this, this.constructor);
@@ -137,6 +141,7 @@ var signUpRepo = async (payload) => {
     const result = await db.query(query, queryParams);
     return result.rows[0];
   } catch (error) {
+    console.log("sign up", error);
     if (error.code === "23505") {
       throw new AppError("Email already exists", 409);
     } else if (error.code === "23502") {
@@ -249,11 +254,11 @@ var authController = {
 var validateRequest = (schema) => (req, res, next) => {
   const result = schema.safeParse(req.body);
   if (!result.success) {
-    return sendResponse_default(res, {
-      statusCode: 400,
-      success: false,
-      message: result.error.issues[0]?.message ?? "Validation failed"
-    });
+    const errors = result.error.issues.map((issue) => ({
+      field: String(issue?.path[0] ?? "body"),
+      message: issue.message
+    }));
+    return next(new AppError("Validation Error", 400, errors));
   }
   req.body = result.data;
   next();
@@ -323,7 +328,6 @@ var createEventRepo = async (payload, organizer_id) => {
       total_seats
     ];
     const result = await db.query(queryText, queryParams);
-    console.log(result.rows[0]);
     return result.rows[0];
   } catch (error) {
     throw new AppError(error.message, 500);
@@ -339,7 +343,6 @@ var getEventsRepo = async (search) => {
     `;
     const queryParams = [`%${term}%`];
     const result = await db.query(queryText, queryParams);
-    console.log(result);
     return result.rows;
   } catch (error) {
     throw new AppError(error.message, 500);
@@ -609,10 +612,17 @@ var eventsController = {
 // src/middleware/auth.middleware.ts
 import jwt2 from "jsonwebtoken";
 var authMiddleware = (...roles) => {
-  console.log(roles);
   return async (req, res, next) => {
     try {
-      const clientToken = req.headers.authorization;
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return sendResponse_default(res, {
+          statusCode: 401,
+          success: false,
+          message: "Unauthorized Access!"
+        });
+      }
+      const clientToken = authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : authHeader;
       if (!clientToken) {
         return sendResponse_default(res, {
           statusCode: 401,
@@ -797,7 +807,6 @@ var createBookingService = async (payload, req_user_id) => {
   }
   const eventDate = new Date(getSingleEvent.date);
   const total_price = Number(getSingleEvent.price) * tickets_booked;
-  console.log(getSingleEvent, req_user_id);
   if (getSingleEvent.organizer_id === req_user_id) {
     throw new AppError("Organizers cannot book their own events", 403);
   }
@@ -810,7 +819,6 @@ var createBookingService = async (payload, req_user_id) => {
     total_price,
     attendee_id: req_user_id
   };
-  console.log(newPayload);
   const result = await bookingRepository.createBookingRepo(newPayload);
   return result;
 };
