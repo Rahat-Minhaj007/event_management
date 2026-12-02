@@ -14,3 +14,26 @@ export const loginSchema = z.object({
 
 export type ISignupUser = z.infer<typeof signupSchema>;
 export type ILoginUser = z.infer<typeof loginSchema>;
+
+export const createEventSchema = z.object({
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  category: z.string().min(1, "Category is required"),
+  date: z.iso.datetime({ message: "Invalid date format" }),
+  location: z.string().min(1, "Location is required"),
+  total_seats: z
+    .number("Total seats must be a number")
+    .int("Total seats must be an integer")
+    .positive("Total seats must be greater than 0"),
+  price: z.number("Price must be a number").min(0, "Price cannot be negative"),
+});
+
+export const updateEventSchema = createEventSchema
+  .partial()
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field is required",
+  });
+
+export type ICreateEvent = z.infer<typeof createEventSchema>;
+export type IUpdateEvent = z.infer<typeof updateEventSchema>;

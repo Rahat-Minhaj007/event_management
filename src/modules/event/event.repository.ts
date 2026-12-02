@@ -1,7 +1,8 @@
 import { db } from "../../config/db";
 import { AppError } from "../../utils/appErrorHandler";
+import { ICreateEvent, IUpdateEvent } from "../../utils/auth.validation";
 
-const createEventRepo = async (payload: any, organizer_id: number) => {
+const createEventRepo = async (payload: ICreateEvent, organizer_id: number) => {
   try {
     const { title, description, category, date, location, total_seats, price } =
       payload;
@@ -93,18 +94,13 @@ const findSoldTicket = async (eventID: string) => {
   }
 };
 
-const updateEventRepo = async (payload: any, eventID: string) => {
-
-  const {
-    title,
-    description,
-    category,
-    date,
-    location,
-    total_seats,
-    available_seats,
-    price,
-  } = payload;
+const updateEventRepo = async (
+  payload: IUpdateEvent,
+  new_available_seats: number | undefined,
+  eventID: string,
+) => {
+  const { title, description, category, date, location, total_seats, price } =
+    payload;
   const queryText = `
       UPDATE events
       SET title = COALESCE($1, title),
@@ -126,7 +122,7 @@ const updateEventRepo = async (payload: any, eventID: string) => {
     date ?? null,
     location ?? null,
     total_seats ?? null,
-    available_seats ?? null,
+    new_available_seats ?? null,
     price ?? null,
     eventID,
   ];
